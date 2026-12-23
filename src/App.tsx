@@ -362,7 +362,6 @@ export default function App() {
               <input
                 id="hotelName"
                 type="text"
-                placeholder="例如：海芸民宿 / XX大飯店"
                 value={businessInfo.hotelName}
                 onChange={(e) => setBusinessInfo((p) => ({ ...p, hotelName: e.target.value }))}
               />
@@ -376,7 +375,6 @@ export default function App() {
                 <input
                   id="contactName"
                   type="text"
-                  placeholder="姓名 / 職稱"
                   value={businessInfo.contactName}
                   onChange={(e) => setBusinessInfo((p) => ({ ...p, contactName: e.target.value }))}
                 />
@@ -390,7 +388,6 @@ export default function App() {
                   id="roomCount"
                   type="text"
                   inputMode="numeric"
-                  placeholder="例如：65"
                   value={businessInfo.roomCountText}
                   onChange={(e) => handleRoomCountChange(e.target.value)}
                 />
@@ -405,7 +402,6 @@ export default function App() {
               <input
                 id="contactPhone"
                 type="tel"
-                placeholder="手機或市話"
                 value={businessInfo.contactPhone}
                 onChange={(e) => setBusinessInfo((p) => ({ ...p, contactPhone: e.target.value }))}
               />
@@ -418,7 +414,6 @@ export default function App() {
               <input
                 id="contactEmail"
                 type="email"
-                placeholder="example@hotel.com.tw"
                 value={businessInfo.contactEmail}
                 onChange={(e) => setBusinessInfo((p) => ({ ...p, contactEmail: e.target.value }))}
               />
@@ -532,7 +527,6 @@ export default function App() {
                               <input
                                 type="text"
                                 inputMode="numeric"
-                                placeholder={item.billingCycle === 'MONTHLY' ? '請輸入每月金額' : '請輸入年度金額'}
                                 value={item.amountText}
                                 onChange={(e) => {
                                   const digits = e.target.value.replace(/\D/g, '').slice(0, 9)
@@ -554,7 +548,6 @@ export default function App() {
                                 <input
                                   type="text"
                                   inputMode="numeric"
-                                  placeholder="請輸入首次設定／建置費"
                                   value={item.setupFeeText}
                                   onChange={(e) => {
                                     const digits = e.target.value.replace(/\D/g, '').slice(0, 9)

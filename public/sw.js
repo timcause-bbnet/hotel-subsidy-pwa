@@ -1,4 +1,4 @@
-const CACHE_NAME = 'hotel-subsidy-pwa-v2'
+const CACHE_NAME = 'hotel-subsidy-pwa-v3'
 const CORE_ASSETS = [
   './',
   './index.html',
