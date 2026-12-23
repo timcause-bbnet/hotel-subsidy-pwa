@@ -1,9 +1,10 @@
-const CACHE_NAME = 'hotel-subsidy-pwa-v1'
+const CACHE_NAME = 'hotel-subsidy-pwa-v2'
 const CORE_ASSETS = [
   './',
   './index.html',
   './manifest.webmanifest',
   './default-line-qr.png',
+  './brochure-page2.png',
   './icon.svg',
   './icon-192.png',
   './icon-512.png',

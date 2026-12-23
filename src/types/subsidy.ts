@@ -172,9 +172,7 @@ export function formatWan(amount: number): string {
 
 export function buildEmailSubject(businessInfo: BusinessInfo): string {
   const hotel = businessInfo.hotelName.trim()
-  return hotel
-    ? `【旅宿智慧化補助試算確認書】${hotel} 三年補助金額試算`
-    : '【旅宿智慧化補助試算確認書】旅宿業導入智慧化設備或系統三年補助試算'
+  return hotel ? `森福德旅宿e管家補助試算 - ${hotel}` : '森福德旅宿e管家補助試算'
 }
 
 export function buildSummaryText(
@@ -191,7 +189,8 @@ export function buildSummaryText(
       : '您好：'
 
   lines.push(greeting)
-  lines.push('檢附貴旅宿「116–118年旅宿業導入智慧化設備或系統補助」三年試算確認書，摘要如下：')
+  lines.push('【森福德旅宿e管家補助試算】')
+  lines.push('檢附貴旅宿「116–118年旅宿業導入智慧化設備或系統補助」三年試算確認信及簡介圖片，摘要如下：')
   lines.push('')
 
   const infoLines: string[] = []
@@ -243,10 +242,10 @@ export function buildSummaryText(
   }
 
   lines.push('')
-  lines.push('【專員 LINE 聯繫】')
+  lines.push('【掃描加入業務顧問LINE】')
+  lines.push('系統效能評估｜申請補助輔導｜試算補助金額')
   if (lineContact.lineId.trim()) lines.push(`LINE ID：${lineContact.lineId.trim()}`)
   if (lineContact.lineUrl.trim()) lines.push(`加入 LINE：${lineContact.lineUrl.trim()}`)
-  lines.push('歡迎掃描附件確認書內的 LINE QR Code 聯繫專員。')
 
   return lines.join('\n')
 }

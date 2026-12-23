@@ -159,61 +159,79 @@ export default function App() {
     setPreviewDataUrl(dataUrl)
   }
 
-  function downloadDataUrl(dataUrl: string, fileName: string) {
+  function downloadDataUrl(url: string, fileName: string) {
     const link = document.createElement('a')
-    link.href = dataUrl
+    link.href = url
     link.download = fileName
     document.body.appendChild(link)
     link.click()
     document.body.removeChild(link)
   }
 
+  async function fetchBrochureFile(): Promise<File | null> {
+    try {
+      const res = await fetch('./brochure-page2.png')
+      if (!res.ok) return null
+      const blob = await res.blob()
+      return new File([blob], '森福德旅宿e管家介紹.png', { type: 'image/png' })
+    } catch {
+      return null
+    }
+  }
+
+  async function downloadBothCards(dataUrl: string, hotel: string) {
+    downloadDataUrl(dataUrl, `${hotel}_森福德旅宿e管家補助試算.png`)
+    window.setTimeout(() => {
+      downloadDataUrl('./brochure-page2.png', '森福德旅宿e管家介紹.png')
+    }, 350)
+  }
+
   async function handleDownloadCard() {
     const dataUrl =
       previewDataUrl ?? (await renderConfirmationCardDataUrl(businessInfo, lineContact, isNonChinaBrand, calc))
     const hotel = businessInfo.hotelName.trim() || '旅宿業者'
-    downloadDataUrl(dataUrl, `${hotel}_智慧化補助試算確認書.png`)
-    showToast('已下載設計感確認信圖卡')
+    await downloadBothCards(dataUrl, hotel)
+    showToast('已下載 2 張確認信圖片')
   }
 
   async function handleShareCard() {
     const dataUrl =
       previewDataUrl ?? (await renderConfirmationCardDataUrl(businessInfo, lineContact, isNonChinaBrand, calc))
     const hotel = businessInfo.hotelName.trim() || '旅宿業者'
-    const file = dataUrlToFile(dataUrl, `${hotel}_智慧化補助試算確認書.png`)
+    const cardFile = dataUrlToFile(dataUrl, `${hotel}_森福德旅宿e管家補助試算.png`)
+    const brochureFile = await fetchBrochureFile()
+    const files = brochureFile ? [cardFile, brochureFile] : [cardFile]
     const summary = buildSummaryText(businessInfo, lineContact, isNonChinaBrand, calc)
 
-    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+    if (navigator.canShare && navigator.canShare({ files })) {
       try {
         await navigator.share({
           title: buildEmailSubject(businessInfo),
           text: summary,
-          files: [file],
+          files,
         })
         return
       } catch {
         // User cancelled or share unsupported
       }
     }
-    downloadDataUrl(dataUrl, file.name)
-    showToast('已下載確認信圖卡，可直接附檔寄出或傳至 LINE')
+    await downloadBothCards(dataUrl, hotel)
+    showToast('已下載 2 張確認信圖片，可直接附檔寄出或傳至 LINE')
   }
 
   async function handleSendEmail() {
     const dataUrl =
       previewDataUrl ?? (await renderConfirmationCardDataUrl(businessInfo, lineContact, isNonChinaBrand, calc))
     const hotel = businessInfo.hotelName.trim() || '旅宿業者'
-    const file = dataUrlToFile(dataUrl, `${hotel}_智慧化補助試算確認書.png`)
     const subject = buildEmailSubject(businessInfo)
     const body = buildSummaryText(businessInfo, lineContact, isNonChinaBrand, calc)
 
-    // Download the visual confirmation card so user can attach it easily if using mailto
-    downloadDataUrl(dataUrl, file.name)
+    await downloadBothCards(dataUrl, hotel)
 
     const to = encodeURIComponent(businessInfo.contactEmail.trim())
     const mailto = `mailto:${to}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`
     window.location.href = mailto
-    showToast('已下載確認信圖卡並開啟郵件程式，請夾帶剛剛下載的圖卡')
+    showToast('已下載 2 張確認信圖片並開啟郵件程式，請夾帶附件寄出')
   }
 
   async function handleCopySummary() {
@@ -323,7 +341,7 @@ export default function App() {
 
           <div className="hero-actions">
             <button type="button" className="hero-btn-ghost" onClick={handlePreviewCard}>
-              預覽設計感確認信
+              預覽確認信
             </button>
             <button type="button" className="hero-btn-white" onClick={handleSendEmail}>
               Email 寄出
@@ -337,7 +355,6 @@ export default function App() {
             <span className="step-badge">步驟 1</span>
             <h2 className="card-title">業者基本資訊</h2>
           </div>
-          <p className="card-subtitle">填寫後自動帶入設計感確認信，房間數同步對應旅館補助上限</p>
 
           <div className="field">
             <label htmlFor="hotelName">旅宿名稱</label>
@@ -527,11 +544,6 @@ export default function App() {
                                 }}
                               />
                             </div>
-                            <span className="field-hint">
-                              {item.billingCycle === 'MONTHLY'
-                                ? `年度費用換算：${formatCurrency(unit)} × 12 個月 = ${formatCurrency(annual)}`
-                                : `年度費用：${formatCurrency(annual)}`}
-                            </span>
                           </div>
 
                           {isSystem && (
@@ -554,9 +566,6 @@ export default function App() {
                                   }}
                                 />
                               </div>
-                              <span className="field-hint">
-                                建置費併入第一年計算 60% 補助，第二、三年不重複計入
-                              </span>
                             </div>
                           )}
 
@@ -686,7 +695,6 @@ export default function App() {
             </span>
             <h2 className="card-title">我的 LINE 聯繫與 QR Code</h2>
           </div>
-          <p className="card-subtitle">已內建預設 QR Code 並自動嵌入確認信，可隨時更換</p>
 
           <input
             ref={fileInputRef}
@@ -698,9 +706,7 @@ export default function App() {
 
           <div className="qr-preview-box" onClick={() => setShowQrModal(true)}>
             <img src={effectiveQrSrc} alt="我的 LINE QR Code" />
-            <span className="qr-caption">
-              {lineContact.customQrDataUrl ? '目前使用：自訂 QR Code（點擊放大掃描）' : '目前使用：預設 QR Code（點擊放大掃描）'}
-            </span>
+            <span className="qr-caption">點擊放大 QR Code 掃描</span>
           </div>
 
           {(lineContact.lineId || lineContact.lineUrl) && (
@@ -751,7 +757,7 @@ export default function App() {
         {/* Action Buttons */}
         <section className="btn-stack">
           <button type="button" className="btn btn-primary" onClick={handlePreviewCard}>
-            預覽設計感確認信（含 LINE QR Code）
+            預覽確認信
           </button>
           <div className="btn-row">
             <button type="button" className="btn btn-primary" onClick={handleSendEmail}>
@@ -777,20 +783,21 @@ export default function App() {
         <div className="modal-backdrop" onClick={() => setPreviewDataUrl(null)}>
           <div className="modal-panel" onClick={(e) => e.stopPropagation()}>
             <div className="modal-header">
-              <span>設計感確認信預覽</span>
+              <span>確認信預覽</span>
               <button type="button" className="modal-close" onClick={() => setPreviewDataUrl(null)}>
                 關閉
               </button>
             </div>
-            <div className="modal-body">
-              <img src={previewDataUrl} alt="旅宿智慧化補助試算確認書" />
+            <div className="modal-body" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+              <img src={previewDataUrl} alt="森福德旅宿e管家補助試算" />
+              <img src="./brochure-page2.png" alt="森福德旅宿e管家簡介" />
             </div>
             <div className="modal-footer">
               <button type="button" className="btn btn-primary" onClick={handleSendEmail}>
                 Email 寄出
               </button>
               <button type="button" className="btn btn-outline" onClick={handleShareCard}>
-                分享 / 下載圖卡
+                分享 / 下載圖片
               </button>
             </div>
           </div>

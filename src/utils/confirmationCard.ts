@@ -138,7 +138,7 @@ export async function renderConfirmationCardDataUrl(
     wrappedChecklist.length === 0
       ? 0
       : 84 + wrappedChecklist.reduce((sum, lines) => sum + lines.length * 34 + 14, 0) + 18
-  const lineCardH = 310
+  const lineCardH = 336
   const footerH = 74
 
   const totalHeight = Math.max(
@@ -180,7 +180,7 @@ export async function renderConfirmationCardDataUrl(
   ctx.fillStyle = '#FFFFFF'
   ctx.font = `800 46px ${FONT_STACK}`
   ctx.textAlign = 'left'
-  ctx.fillText('旅宿智慧化補助試算確認書', PAGE_PAD, 122)
+  ctx.fillText('森福德旅宿e管家補助試算', PAGE_PAD, 122)
 
   ctx.fillStyle = '#D8EEF8'
   ctx.font = `400 26px ${FONT_STACK}`
@@ -449,19 +449,20 @@ export async function renderConfirmationCardDataUrl(
   const textLeft = PAGE_PAD + 42
   ctx.fillStyle = '#058C3B'
   ctx.font = `800 34px ${FONT_STACK}`
-  ctx.fillText('掃描加入專員 LINE', textLeft, y + 94)
+  ctx.fillText('掃描加入業務顧問LINE', textLeft, y + 84)
 
   ctx.fillStyle = '#334155'
   ctx.font = `400 25px ${FONT_STACK}`
-  ctx.fillText('補助申請規劃・設備方案諮詢', textLeft, y + 140)
-  ctx.fillText('專人協助核銷文件準備', textLeft, y + 178)
+  ctx.fillText('系統效能評估', textLeft, y + 132)
+  ctx.fillText('申請補助輔導', textLeft, y + 170)
+  ctx.fillText('試算補助金額', textLeft, y + 208)
 
-  let extraY = y + 228
+  let extraY = y + 254
   if (lineContact.lineId.trim()) {
     ctx.fillStyle = '#0F172A'
     ctx.font = `700 26px ${FONT_STACK}`
     ctx.fillText(`LINE ID：${lineContact.lineId.trim()}`, textLeft, extraY)
-    extraY += 36
+    extraY += 34
   }
   if (lineContact.lineUrl.trim()) {
     ctx.fillStyle = '#005B82'
