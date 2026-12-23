@@ -14,11 +14,20 @@ const CARD_WIDTH = 1080
 const PAGE_PAD = 44
 const FONT_STACK = '"Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif'
 
+const imageCache = new Map<string, HTMLImageElement>()
+
 function loadImage(src: string): Promise<HTMLImageElement | null> {
+  const cached = imageCache.get(src)
+  if (cached && cached.complete && cached.naturalWidth > 0) {
+    return Promise.resolve(cached)
+  }
   return new Promise((resolve) => {
     const img = new Image()
     img.crossOrigin = 'anonymous'
-    img.onload = () => resolve(img)
+    img.onload = () => {
+      imageCache.set(src, img)
+      resolve(img)
+    }
     img.onerror = () => resolve(null)
     img.src = src
   })

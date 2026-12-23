@@ -75,6 +75,16 @@ export default function App() {
   const [isIosSafariTip, setIsIosSafariTip] = useState(false)
 
   const fileInputRef = useRef<HTMLInputElement | null>(null)
+  const brochureBlobRef = useRef<Blob | null>(null)
+
+  useEffect(() => {
+    fetch('./brochure-page2.png')
+      .then((res) => (res.ok ? res.blob() : null))
+      .then((blob) => {
+        if (blob) brochureBlobRef.current = blob
+      })
+      .catch(() => {})
+  }, [])
 
   useEffect(() => {
     try {
@@ -169,10 +179,14 @@ export default function App() {
   }
 
   async function fetchBrochureFile(): Promise<File | null> {
+    if (brochureBlobRef.current) {
+      return new File([brochureBlobRef.current], '森福德旅宿e管家介紹.png', { type: 'image/png' })
+    }
     try {
       const res = await fetch('./brochure-page2.png')
       if (!res.ok) return null
       const blob = await res.blob()
+      brochureBlobRef.current = blob
       return new File([blob], '森福德旅宿e管家介紹.png', { type: 'image/png' })
     } catch {
       return null
@@ -186,21 +200,24 @@ export default function App() {
     }, 350)
   }
 
-  async function handleDownloadCard() {
-    const dataUrl =
-      previewDataUrl ?? (await renderConfirmationCardDataUrl(businessInfo, lineContact, isNonChinaBrand, calc))
-    const hotel = businessInfo.hotelName.trim() || '旅宿業者'
-    await downloadBothCards(dataUrl, hotel)
-    showToast('已下載 2 張確認信圖片')
-  }
-
-  async function handleShareCard() {
+  async function buildReportFiles(): Promise<{ dataUrl: string; hotel: string; files: File[] }> {
     const dataUrl =
       previewDataUrl ?? (await renderConfirmationCardDataUrl(businessInfo, lineContact, isNonChinaBrand, calc))
     const hotel = businessInfo.hotelName.trim() || '旅宿業者'
     const cardFile = dataUrlToFile(dataUrl, `${hotel}_森福德旅宿e管家補助試算.png`)
     const brochureFile = await fetchBrochureFile()
     const files = brochureFile ? [cardFile, brochureFile] : [cardFile]
+    return { dataUrl, hotel, files }
+  }
+
+  async function handleDownloadCard() {
+    const { dataUrl, hotel } = await buildReportFiles()
+    await downloadBothCards(dataUrl, hotel)
+    showToast('已下載 2 張確認信圖片')
+  }
+
+  async function handleShareCard() {
+    const { dataUrl, hotel, files } = await buildReportFiles()
     const summary = buildSummaryText(businessInfo, lineContact, isNonChinaBrand, calc)
 
     if (navigator.canShare && navigator.canShare({ files })) {
@@ -211,27 +228,43 @@ export default function App() {
           files,
         })
         return
-      } catch {
-        // User cancelled or share unsupported
+      } catch (err) {
+        if ((err as DOMException)?.name === 'AbortError') return
       }
     }
     await downloadBothCards(dataUrl, hotel)
-    showToast('已下載 2 張確認信圖片，可直接附檔寄出或傳至 LINE')
+    showToast('此瀏覽器不支援直接夾帶多圖，已下載 2 張圖片供手動附檔')
   }
 
   async function handleSendEmail() {
-    const dataUrl =
-      previewDataUrl ?? (await renderConfirmationCardDataUrl(businessInfo, lineContact, isNonChinaBrand, calc))
-    const hotel = businessInfo.hotelName.trim() || '旅宿業者'
+    const { dataUrl, hotel, files } = await buildReportFiles()
     const subject = buildEmailSubject(businessInfo)
     const body = buildSummaryText(businessInfo, lineContact, isNonChinaBrand, calc)
+    const email = businessInfo.contactEmail.trim()
 
+    // Mobile browsers: use native Web Share with files so Gmail / Apple Mail receives both images directly
+    if (navigator.canShare && navigator.canShare({ files })) {
+      if (email && navigator.clipboard?.writeText) {
+        navigator.clipboard.writeText(email).catch(() => {})
+      }
+      try {
+        await navigator.share({
+          title: subject,
+          text: body,
+          files,
+        })
+        return
+      } catch (err) {
+        if ((err as DOMException)?.name === 'AbortError') return
+      }
+    }
+
+    // Desktop fallback: mailto does not support attachments, so download both PNGs and open mail client
     await downloadBothCards(dataUrl, hotel)
-
-    const to = encodeURIComponent(businessInfo.contactEmail.trim())
+    const to = encodeURIComponent(email)
     const mailto = `mailto:${to}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`
     window.location.href = mailto
-    showToast('已下載 2 張確認信圖片並開啟郵件程式，請夾帶附件寄出')
+    showToast('電腦瀏覽器無法自動夾檔，已下載 2 張圖片請拖曳至郵件附檔')
   }
 
   async function handleCopySummary() {
