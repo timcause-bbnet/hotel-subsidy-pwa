@@ -332,7 +332,7 @@ export default function App() {
 
           <div className="hero-metrics">
             <div>
-              <div className="hero-label">三年合計補助</div>
+              <div className="hero-label">三年合計補助（依未稅試算）</div>
               <div className="hero-gold">{formatCurrency(calc.threeYearTotalSubsidy)}</div>
             </div>
             <div style={{ textAlign: 'right' }}>
@@ -363,7 +363,7 @@ export default function App() {
 
           <div className="hero-submetrics">
             <div>
-              <div className="hero-label">三年合計花費</div>
+              <div className="hero-label">三年合計花費（含稅）</div>
               <div className="val">{formatCurrency(calc.threeYearTotalCost)}</div>
             </div>
             <div style={{ textAlign: 'right' }}>
@@ -553,7 +553,9 @@ export default function App() {
 
                           <div className="field">
                             <label>
-                              {item.billingCycle === 'MONTHLY' ? '月繳金額（元 / 月）' : '年繳金額（元 / 年）'}
+                              {item.billingCycle === 'MONTHLY'
+                                ? '月繳金額（含稅，元 / 月）'
+                                : '年繳金額（含稅，元 / 年）'}
                             </label>
                             <div className="input-wrap">
                               <span className="input-prefix">NT$</span>
@@ -575,7 +577,7 @@ export default function App() {
 
                           {isSystem && (
                             <div className="field">
-                              <label>第一年一次性建置費（可併入第一年補助）</label>
+                              <label>第一年一次性建置費（含稅，可併入第一年補助）</label>
                               <div className="input-wrap">
                                 <span className="input-prefix">NT$</span>
                                 <input
@@ -622,20 +624,21 @@ export default function App() {
             <span className="step-badge">三年明細</span>
             <h2 className="card-title">第一年～第三年補助與月均成本</h2>
           </div>
-          <p className="card-subtitle">第一年 60%（含建置費）、第二年 50%、第三年 40%</p>
+          <p className="card-subtitle">輸入含稅金額，自動 ÷ 1.05 換算未稅金額再乘 60% / 50% / 40%</p>
 
           {calc.yearBreakdowns.map((yb) => (
             <div key={yb.round.index} className="year-detail-box">
               <div className="year-detail-head">
                 <span>
-                  {yb.round.yearLabel}（{yb.round.rocYear}・補助 {yb.round.ratePercent}%）
+                  {yb.round.yearLabel}（{yb.round.rocYear}・未稅×{yb.round.ratePercent}%）
                 </span>
                 {yb.isCapped && <span className="cap-tag">已達上限 {formatWan(calc.hotelType.maxSubsidy)}</span>}
               </div>
               <div className="year-detail-grid">
                 <div>
-                  <div className="mini-label">年度花費</div>
+                  <div className="mini-label">年度花費（含稅）</div>
                   <div className="mini-val">{formatCurrency(yb.cost)}</div>
+                  <div className="mini-label">未稅 {formatCurrency(yb.preTaxCost)}</div>
                 </div>
                 <div>
                   <div className="mini-label">可申請補助</div>
@@ -651,11 +654,15 @@ export default function App() {
 
           <div className="total-summary-box">
             <div className="summary-row">
-              <span>三年合計總花費</span>
+              <span>三年合計總花費（含稅）</span>
               <strong>{formatCurrency(calc.threeYearTotalCost)}</strong>
             </div>
             <div className="summary-row">
-              <span>三年合計可補助</span>
+              <span style={{ color: 'var(--muted)', fontSize: 13 }}>三年合計未稅金額（÷1.05）</span>
+              <span style={{ color: 'var(--muted)', fontSize: 13 }}>{formatCurrency(calc.threeYearPreTaxCost)}</span>
+            </div>
+            <div className="summary-row">
+              <span>三年合計可補助（依未稅試算）</span>
               <strong style={{ color: 'var(--primary)' }}>{formatCurrency(calc.threeYearTotalSubsidy)}</strong>
             </div>
             <div className="summary-row">

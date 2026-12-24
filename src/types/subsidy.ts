@@ -86,6 +86,7 @@ export interface LineContactInfo {
 export interface YearBreakdown {
   round: ApplicationRoundOption
   cost: number
+  preTaxCost: number
   rawSubsidy: number
   subsidy: number
   netCost: number
@@ -97,6 +98,7 @@ export interface SubsidyCalculationResult {
   selectedItems: SubsidyItemInput[]
   yearBreakdowns: YearBreakdown[]
   threeYearTotalCost: number
+  threeYearPreTaxCost: number
   threeYearTotalSubsidy: number
   threeYearNetCost: number
   avgMonthlyNetCost: number
@@ -135,14 +137,16 @@ export function calculateSubsidy(
 
   const yearBreakdowns: YearBreakdown[] = APPLICATION_ROUNDS.map((round) => {
     const cost = selectedItems.reduce((sum, item) => sum + getItemTotalForYear(item, round.index), 0)
-    const rawSubsidy = Math.round(cost * round.rate)
+    const preTaxCost = Math.round(cost / 1.05)
+    const rawSubsidy = Math.round(preTaxCost * round.rate)
     const subsidy = isNonChinaBrand ? Math.min(rawSubsidy, hotelType.maxSubsidy) : 0
     const netCost = Math.max(0, cost - subsidy)
     const isCapped = isNonChinaBrand && cost > 0 && rawSubsidy >= hotelType.maxSubsidy
-    return { round, cost, rawSubsidy, subsidy, netCost, isCapped }
+    return { round, cost, preTaxCost, rawSubsidy, subsidy, netCost, isCapped }
   })
 
   const threeYearTotalCost = yearBreakdowns.reduce((sum, y) => sum + y.cost, 0)
+  const threeYearPreTaxCost = yearBreakdowns.reduce((sum, y) => sum + y.preTaxCost, 0)
   const threeYearTotalSubsidy = yearBreakdowns.reduce((sum, y) => sum + y.subsidy, 0)
   const threeYearNetCost = Math.max(0, threeYearTotalCost - threeYearTotalSubsidy)
   const avgMonthlyNetCost = Math.round(threeYearNetCost / 36)
@@ -153,6 +157,7 @@ export function calculateSubsidy(
     selectedItems,
     yearBreakdowns,
     threeYearTotalCost,
+    threeYearPreTaxCost,
     threeYearTotalSubsidy,
     threeYearNetCost,
     avgMonthlyNetCost,
@@ -205,20 +210,20 @@ export function buildSummaryText(
     lines.push('')
   }
 
-  lines.push(`【三年補助試算（${calc.hotelType.label}）】`)
+  lines.push(`【三年補助試算（${calc.hotelType.label}｜依未稅金額計算）】`)
   if (!isNonChinaBrand) {
     lines.push('※ 注意：依規定不得使用大陸廠牌，目前補助金額為 NT$ 0')
   }
   calc.yearBreakdowns.forEach((yb) => {
     const capTag = yb.isCapped ? '（已達上限）' : ''
     lines.push(
-      `${yb.round.yearLabel}（${yb.round.ratePercent}%）：投入 ${formatCurrency(yb.cost)}｜補助 ${formatCurrency(yb.subsidy)}${capTag}｜自付 ${formatCurrency(yb.netCost)}`,
+      `${yb.round.yearLabel}（未稅×${yb.round.ratePercent}%）：含稅 ${formatCurrency(yb.cost)}（未稅 ${formatCurrency(yb.preTaxCost)}）｜補助 ${formatCurrency(yb.subsidy)}${capTag}｜自付 ${formatCurrency(yb.netCost)}`,
     )
   })
   lines.push('')
   lines.push('【三年總計】')
-  lines.push(`合計花費：${formatCurrency(calc.threeYearTotalCost)}`)
-  lines.push(`合計補助：${formatCurrency(calc.threeYearTotalSubsidy)}`)
+  lines.push(`合計花費（含稅）：${formatCurrency(calc.threeYearTotalCost)}（未稅 ${formatCurrency(calc.threeYearPreTaxCost)}）`)
+  lines.push(`合計補助（依未稅計算）：${formatCurrency(calc.threeYearTotalSubsidy)}`)
   lines.push(`實付淨成本：${formatCurrency(calc.threeYearNetCost)}`)
   lines.push(`補助後平均每月成本：${formatCurrency(calc.avgMonthlyNetCost)} / 月`)
 

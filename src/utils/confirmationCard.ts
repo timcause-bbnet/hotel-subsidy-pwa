@@ -132,7 +132,7 @@ export async function renderConfirmationCardDataUrl(
 
   const headerH = 264
   const infoCardH = infoRows.length > 0 ? 86 + infoRows.length * 44 + 22 : 0
-  const threeYearCardH = isNonChinaBrand ? 430 : 482
+  const threeYearCardH = isNonChinaBrand ? 490 : 542
   const summaryHighlightH = 278
   const itemCardH =
     calc.selectedItems.length === 0
@@ -235,7 +235,7 @@ export async function renderConfirmationCardDataUrl(
 
   // 3. Three-Year Breakdown Card
   drawWhiteCard(ctx, PAGE_PAD, y, contentWidth, threeYearCardH)
-  drawSectionHeader(ctx, PAGE_PAD + 30, y + 48, '三年分期補助試算（第一年 ～ 第三年）')
+  drawSectionHeader(ctx, PAGE_PAD + 30, y + 48, '三年分期補助試算（依未稅金額 × 補助比例）')
 
   if (!isNonChinaBrand) {
     drawRoundedRect(ctx, PAGE_PAD + 30, y + 66, contentWidth - 60, 48, 12)
@@ -296,18 +296,25 @@ export async function renderConfirmationCardDataUrl(
     ctx.stroke()
 
     ctx.fillStyle = '#64748B'
-    ctx.font = `400 21px ${FONT_STACK}`
-    ctx.fillText('年度投入', left + 18, colTop + 220)
+    ctx.font = `400 20px ${FONT_STACK}`
+    ctx.fillText('年度投入（含稅）', left + 18, colTop + 218)
     ctx.fillStyle = '#1E293B'
-    ctx.font = `700 23px ${FONT_STACK}`
-    ctx.fillText(formatCurrency(yb.cost), left + 18, colTop + 250)
+    ctx.font = `700 22px ${FONT_STACK}`
+    ctx.fillText(formatCurrency(yb.cost), left + 18, colTop + 246)
 
     ctx.fillStyle = '#64748B'
-    ctx.font = `400 21px ${FONT_STACK}`
-    ctx.fillText('業者自付', left + 18, colTop + 286)
+    ctx.font = `400 20px ${FONT_STACK}`
+    ctx.fillText('未稅金額（÷1.05）', left + 18, colTop + 278)
+    ctx.fillStyle = '#475569'
+    ctx.font = `600 21px ${FONT_STACK}`
+    ctx.fillText(formatCurrency(yb.preTaxCost), left + 18, colTop + 306)
+
+    ctx.fillStyle = '#64748B'
+    ctx.font = `400 20px ${FONT_STACK}`
+    ctx.fillText('業者自付', left + 18, colTop + 338)
     ctx.fillStyle = '#1E293B'
-    ctx.font = `700 23px ${FONT_STACK}`
-    ctx.fillText(formatCurrency(yb.netCost), left + 18, colTop + 314)
+    ctx.font = `700 22px ${FONT_STACK}`
+    ctx.fillText(formatCurrency(yb.netCost), left + 18, colTop + 366)
   })
 
   y += threeYearCardH + 24
@@ -329,8 +336,8 @@ export async function renderConfirmationCardDataUrl(
 
   ctx.fillStyle = '#A7D3E8'
   ctx.font = `400 22px ${FONT_STACK}`
-  ctx.fillText('三年合計總花費', leftX, y + 98)
-  ctx.fillText('三年合計可補助', rightX, y + 98)
+  ctx.fillText('三年合計總花費（含稅）', leftX, y + 98)
+  ctx.fillText('三年合計可補助（未稅試算）', rightX, y + 98)
 
   ctx.fillStyle = '#FFFFFF'
   ctx.font = `800 34px ${FONT_STACK}`
@@ -483,10 +490,10 @@ export async function renderConfirmationCardDataUrl(
 
   // 8. Footer
   ctx.fillStyle = '#64748B'
-  ctx.font = `400 21px ${FONT_STACK}`
+  ctx.font = `400 20px ${FONT_STACK}`
   ctx.textAlign = 'center'
   ctx.fillText(
-    '※ 實際補助核定金額與資格依主管機關公告為準（不得使用大陸廠牌）',
+    '※ 依公文規定以未稅金額（含稅 ÷ 1.05）計算補助；實際核定依主管機關公告為準（不得使用大陸廠牌）',
     CARD_WIDTH / 2,
     y + 44,
   )
